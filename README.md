@@ -69,6 +69,12 @@ Then ask for what you need:
 
 An image can be up to 20 MB and 16 megapixels. Your plan includes a number of images each month. Further images are billed, up to the monthly limit that you set on your account page. Current numbers are on the [API page](https://vectortrace.app/api).
 
+## Try it on Glama
+
+[![vectortrace MCP server](https://glama.ai/mcp/servers/vectortrace-app/vectortrace-mcp/badges/score.svg)](https://glama.ai/mcp/servers/vectortrace-app/vectortrace-mcp)
+
+On the [Glama listing](https://glama.ai/mcp/servers/vectortrace-app/vectortrace-mcp), you can browse the server's tools, check its quality score, and test it online with the MCP Inspector before you install it.
+
 ## Use the hosted server instead
 
 If your client supports remote servers, you don't need to install anything. Connect to `https://vectortrace.app/mcp` and send your key as the header `Authorization: Bearer vt_YOUR_KEY`. The hosted server takes an image URL or base64 data and returns the file in the conversation. This package works with files on your disk instead.
