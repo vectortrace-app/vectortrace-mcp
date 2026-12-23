@@ -14,7 +14,7 @@ The server reads a PNG, JPG, WebP, BMP, or GIF file, sends it to the [vectortrac
 Claude Code:
 
 ```bash
-claude mcp add vectortrace --env VECTORTRACE_API_KEY=vt_YOUR_KEY -- npx -y github:devintry-dev/vectortrace-mcp
+claude mcp add vectortrace --env VECTORTRACE_API_KEY=vt_YOUR_KEY -- npx -y github:vectortrace-app/vectortrace-mcp
 ```
 
 Claude Desktop, Cursor, and other clients that read `mcpServers`:
@@ -24,7 +24,7 @@ Claude Desktop, Cursor, and other clients that read `mcpServers`:
   "mcpServers": {
     "vectortrace": {
       "command": "npx",
-      "args": ["-y", "github:devintry-dev/vectortrace-mcp"],
+      "args": ["-y", "github:vectortrace-app/vectortrace-mcp"],
       "env": { "VECTORTRACE_API_KEY": "vt_YOUR_KEY" }
     }
   }
@@ -83,7 +83,7 @@ The server has no dependencies. Run the tests with:
 npm test
 ```
 
-Report problems in the [issue tracker](https://github.com/devintry-dev/vectortrace-mcp/issues) or email hello@vectortrace.app.
+Report problems in the [issue tracker](https://github.com/vectortrace-app/vectortrace-mcp/issues) or email hello@vectortrace.app.
 
 ## License
 
