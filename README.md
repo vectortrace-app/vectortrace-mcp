@@ -14,7 +14,7 @@ The server reads a PNG, JPG, WebP, BMP, or GIF file, sends it to the [vectortrac
 Claude Code:
 
 ```bash
-claude mcp add vectortrace --env VECTORTRACE_API_KEY=vt_YOUR_KEY -- npx -y github:vectortrace-app/vectortrace-mcp
+claude mcp add vectortrace --env VECTORTRACE_API_KEY=vt_YOUR_KEY -- npx -y vectortrace-mcp
 ```
 
 Claude Desktop, Cursor, and other clients that read `mcpServers`:
@@ -24,7 +24,7 @@ Claude Desktop, Cursor, and other clients that read `mcpServers`:
   "mcpServers": {
     "vectortrace": {
       "command": "npx",
-      "args": ["-y", "github:vectortrace-app/vectortrace-mcp"],
+      "args": ["-y", "vectortrace-mcp"],
       "env": { "VECTORTRACE_API_KEY": "vt_YOUR_KEY" }
     }
   }
