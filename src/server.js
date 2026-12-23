@@ -1,6 +1,6 @@
 import { convertFile, readHostedTool, ToolError } from './vectortrace.js'
 
-export const VERSION = '1.0.0'
+export const VERSION = '1.0.1'
 const DEFAULT_BASE_URL = 'https://vectortrace.app'
 
 /** Newest first. An `initialize` that names another revision gets the newest. */

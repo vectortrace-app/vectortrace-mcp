@@ -62,7 +62,7 @@ Then ask for what you need:
 - The image is sent to vectortrace.app to be converted. The [web converter](https://vectortrace.app/app) is different: it runs in your browser and doesn't upload the image.
 - Only files that start like an image are sent. Anything else is refused on your computer, even if its name ends in `.png`.
 - The file name and path aren't sent.
-- The server doesn't replace an existing file unless you ask for it, and it never replaces the source image.
+- The server doesn't replace an existing file unless you ask for it, and it never replaces the source image. It also never writes through a link to another file.
 - The [privacy policy](https://vectortrace.app/legal/privacy) explains how the API handles images.
 
 ## Limits
@@ -73,7 +73,7 @@ An image can be up to 20 MB and 16 megapixels. Your plan includes a number of im
 
 If your client supports remote servers, you don't need to install anything. Connect to `https://vectortrace.app/mcp` and send your key as the header `Authorization: Bearer vt_YOUR_KEY`. The hosted server takes an image URL or base64 data and returns the file in the conversation. This package works with files on your disk instead.
 
-The hosted server is in the official MCP registry as `app.vectortrace/vectorize`. For more information, see the [MCP documentation](https://vectortrace.app/api#mcp).
+The hosted server is in the official MCP registry as `app.vectortrace/vectorize`. You can browse its tools and quality score on [Glama](https://glama.ai/mcp/connectors/app.vectortrace/vectorize). For more information, see the [MCP documentation](https://vectortrace.app/api#mcp).
 
 ## Development
 

@@ -1,4 +1,5 @@
-import { open, readFile, realpath, stat, writeFile } from 'node:fs/promises'
+import { randomUUID } from 'node:crypto'
+import { lstat, readFile, realpath, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { basename, dirname, extname, join, resolve } from 'node:path'
 
@@ -49,7 +50,17 @@ function checkArguments(args) {
   }
 }
 
-const toPath = (value) => (value.startsWith('~/') ? join(homedir(), value.slice(2)) : resolve(value))
+/**
+ * On Windows, opening \\host\share signs in to that host with the user's
+ * credentials, so network and device paths are refused before anything reads them.
+ */
+export function toPath(value, platform = process.platform) {
+  const path = value.startsWith('~/') ? join(homedir(), value.slice(2)) : resolve(value)
+  if (platform === 'win32' && [value, path].some((name) => /^[\\/]{2}/.test(name))) {
+    throw invalid('Network and device paths are not supported. Use a file on a local drive.')
+  }
+  return path
+}
 
 /**
  * Only files that start like an image are sent. An agent can be talked into
@@ -97,9 +108,15 @@ async function checkOutput({ input, output, format, overwrite }) {
   const folder = await stat(dirname(target)).catch(() => undefined)
   if (!folder?.isDirectory()) throw new ToolError('FOLDER_NOT_FOUND', `The folder ${dirname(target)} doesn't exist.`)
 
-  const existing = await realpath(target).catch(() => undefined)
+  // `lstat` sees the link itself, also one that points nowhere yet. Following it
+  // could write to a file whose name was never checked.
+  const existing = await lstat(target).catch(() => undefined)
   if (existing !== undefined) {
-    if (existing === (await realpath(input))) {
+    if (existing.isSymbolicLink()) {
+      throw new ToolError('FILE_EXISTS', `${target} is a link to another file. Set a different output_path.`)
+    }
+    if (!existing.isFile()) throw new ToolError('FILE_EXISTS', `${target} is not a file. Set a different output_path.`)
+    if ((await realpath(target)) === (await realpath(input))) {
       throw new ToolError('FILE_EXISTS', 'The result would replace the source image. Set a different output_path.')
     }
     if (!overwrite) {
@@ -110,13 +127,16 @@ async function checkOutput({ input, output, format, overwrite }) {
 }
 
 async function save(target, bytes, overwrite) {
-  if (overwrite) return writeFile(target, bytes)
-  // `wx` refuses a file that appeared while the image was being converted.
-  const file = await open(target, 'wx')
+  // `wx` refuses a file or link that appeared while the image was being converted.
+  if (!overwrite) return writeFile(target, bytes, { flag: 'wx' })
+  // Renaming replaces whatever has that name, and never writes through a link.
+  const temporary = `${target}.${randomUUID()}.tmp`
   try {
-    await file.writeFile(bytes)
-  } finally {
-    await file.close()
+    await writeFile(temporary, bytes, { flag: 'wx' })
+    await rename(temporary, target)
+  } catch (error) {
+    await rm(temporary, { force: true })
+    throw error
   }
 }
 

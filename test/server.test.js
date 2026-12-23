@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { createServer as createHttpServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -9,6 +9,7 @@ import { after, before, beforeEach, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
 import { createServer } from '../src/server.js'
+import { toPath } from '../src/vectortrace.js'
 
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
@@ -83,6 +84,31 @@ test('keeps an existing file unless overwrite is true, and checks before convert
   assert.equal(await readFile(at('logo.svg'), 'utf8'), 'mine')
   assert.equal((await convert({ input_path: at('logo.png'), overwrite: true })).failed, false)
   assert.equal(await readFile(at('logo.svg'), 'utf8'), SVG)
+  assert.deepEqual((await readdir(folder)).sort(), ['logo.png', 'logo.svg'])
+})
+
+test('does not write through a link, before or during a conversion', async () => {
+  await writeFile(at('.zshrc'), 'mine')
+  await symlink(at('.zshrc'), at('logo.svg'))
+  await symlink(at('nowhere'), at('dangling.svg'))
+  for (const output_path of [at('logo.svg'), at('dangling.svg')]) {
+    assert.match((await convert({ input_path: at('logo.png'), output_path, overwrite: true })).text, /^FILE_EXISTS/)
+  }
+  assert.equal(requests.length, 0)
+
+  for (const overwrite of [true, false]) {
+    const target = at(`late-${overwrite}.svg`)
+    answer = (response) => symlink(at('.zshrc'), target).then(() => response.writeHead(200).end(SVG))
+    await convert({ input_path: at('logo.png'), output_path: target, overwrite })
+  }
+  assert.equal(await readFile(at('.zshrc'), 'utf8'), 'mine')
+  assert.equal(existsSync(at('nowhere')), false)
+})
+
+test('refuses network paths on Windows', () => {
+  for (const path of ['\\\\host\\share\\a.png', '//host/share/a.png', '\\/host/a.png', '\\\\?\\UNC\\host\\a.png']) {
+    assert.throws(() => toPath(path, 'win32'), /Network and device paths/)
+  }
 })
 
 test('never replaces the source image', async () => {

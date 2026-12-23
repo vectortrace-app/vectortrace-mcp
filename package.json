@@ -1,6 +1,6 @@
 {
   "name": "vectortrace-mcp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "MCP server that converts image files on your computer to SVG, PDF, EPS or DXF with the vectortrace API.",
   "license": "MIT",
   "author": "vectortrace <hello@vectortrace.app> (https://vectortrace.app)",
