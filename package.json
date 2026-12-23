@@ -1,0 +1,16 @@
+{
+  "name": "vectortrace-mcp",
+  "version": "1.0.0",
+  "description": "MCP server that converts image files on your computer to SVG, PDF, EPS or DXF with the vectortrace API.",
+  "license": "MIT",
+  "author": "vectortrace <hello@vectortrace.app> (https://vectortrace.app)",
+  "homepage": "https://vectortrace.app/api#mcp",
+  "repository": { "type": "git", "url": "git+https://github.com/devintry-dev/vectortrace-mcp.git" },
+  "bugs": "https://github.com/devintry-dev/vectortrace-mcp/issues",
+  "keywords": ["mcp", "mcp-server", "model-context-protocol", "svg", "dxf", "eps", "vectorize", "image-to-svg", "image-tracing", "laser-cutting"],
+  "type": "module",
+  "bin": { "vectortrace-mcp": "src/index.js" },
+  "files": ["src"],
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test test/*.test.js" }
+}
